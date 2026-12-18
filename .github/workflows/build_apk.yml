@@ -84,7 +84,7 @@ jobs:
             python3 - <<'PY'
           t = open('smoke.txt').read()
           i = t.find('EXCEPTION')
-          t = t[max(i, 0):][:3500]
+          t = t[max(i, 0):][:9000]
           print('::error title=Start-up check::' + t.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
           PY
           fi
