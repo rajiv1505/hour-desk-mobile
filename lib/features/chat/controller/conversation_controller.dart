@@ -11,6 +11,7 @@ import '../../../core/utils/format.dart';
 import '../../../core/utils/json.dart';
 import '../data/chat_api.dart';
 import '../model/chat_models.dart';
+import '../model/mention_option.dart';
 import 'chat_controller.dart';
 
 /// One open chat: its messages (oldest first), sending, files, replies, edits and read marks.
@@ -28,6 +29,10 @@ class ConversationController extends GetxController {
   final replyTo = Rx<ChatMessage?>(null);
   final editing = Rx<ChatMessage?>(null);
   final textCtrl = TextEditingController();
+
+  /// The people (and @all) offered while an "@..." is being typed.
+  final suggestions = <MentionOption>[].obs;
+  final _tagged = <String, String>{}; // "@name" typed text -> user id
   bool _exhausted = false;
 
   StreamSubscription<ChatEvent>? _sub;
@@ -42,6 +47,7 @@ class ConversationController extends GetxController {
   void onInit() {
     super.onInit();
     list.openId = id;
+    textCtrl.addListener(_updateSuggestions);
     _sub = ChatSocket.instance.events.listen(_onEvent);
     _poll = Timer.periodic(const Duration(seconds: 15), (_) {
       if (!ChatSocket.instance.connected.value) _reloadLatest();
@@ -129,14 +135,71 @@ class ConversationController extends GetxController {
   void startEdit(ChatMessage m) {
     replyTo.value = null;
     editing.value = m;
+    _tagged
+      ..clear()
+      ..addEntries(m.mentions.map((t) => MapEntry(t.name, t.userId)));
     textCtrl.text = m.body;
   }
 
   void cancelCompose() {
-    if (editing.value != null) textCtrl.clear();
+    if (editing.value != null) {
+      textCtrl.clear();
+      _tagged.clear();
+    }
     replyTo.value = null;
     editing.value = null;
   }
+
+  // ---- tagging (@name, @all) --------------------------------------------------------------------------------------------
+
+  static final _openMention = RegExp(r'(^|\s)@([^\s@]*)$');
+
+  /// Where the text box is typing an @name: the text after the last "@" up to the cursor.
+  ({String query, int start, int caret})? _mentionAtCaret() {
+    final text = textCtrl.text;
+    var caret = textCtrl.selection.baseOffset;
+    if (caret < 0 || caret > text.length) caret = text.length;
+    final m = _openMention.firstMatch(text.substring(0, caret));
+    if (m == null) return null;
+    final query = m.group(2) ?? '';
+    return (query: query, start: caret - query.length - 1, caret: caret);
+  }
+
+  void _updateSuggestions() {
+    final open = chat.value.isGroup ? _mentionAtCaret() : null;
+    if (open == null) {
+      if (suggestions.isNotEmpty) suggestions.clear();
+      return;
+    }
+    final q = open.query.toLowerCase();
+    final people = chat.value.members
+        .where((p) => p.userId != meId && p.name.toLowerCase().contains(q))
+        .map((p) => MentionOption(id: p.userId, name: p.name, avatarKey: p.avatarKey));
+    final all = me.canMentionAll && 'all'.startsWith(q) ? [const MentionOption(id: MentionOption.allId, name: 'all')] : <MentionOption>[];
+    suggestions.assignAll([...all, ...people].take(8));
+  }
+
+  /// Puts the chosen name into the text ("Hello @Maya ") and remembers who it is.
+  void chooseMention(MentionOption o) {
+    final open = _mentionAtCaret();
+    if (open == null) return;
+    final text = textCtrl.text;
+    final before = text.substring(0, open.start);
+    final inserted = '@${o.name} ';
+    if (!o.isAll) _tagged[o.name] = o.id;
+    textCtrl.value = TextEditingValue(
+      text: '$before$inserted${text.substring(open.caret)}',
+      selection: TextSelection.collapsed(offset: before.length + inserted.length),
+    );
+  }
+
+  /// Only the people whose @name is still in the text are tagged.
+  List<String> _mentionIds(String body) => [
+        for (final e in _tagged.entries)
+          if (RegExp('@${RegExp.escape(e.key)}(\\s|\$)').hasMatch(body)) e.value,
+      ];
+
+  bool _mentionsAll(String body) => RegExp(r'(^|\s)@all\b', caseSensitive: false).hasMatch(body);
 
   bool canEdit(ChatMessage m) => !m.system && !m.deleted && (m.senderId == meId || me.canEditAny);
 
@@ -146,9 +209,13 @@ class ConversationController extends GetxController {
     sending.value = true;
     try {
       final edit = editing.value;
-      final saved = edit != null ? await ChatApi.edit(id, edit.id, text) : await ChatApi.send(id, body: text, replyToId: replyTo.value?.id);
+      final ids = _mentionIds(text);
+      final saved = edit != null
+          ? await ChatApi.edit(id, edit.id, text, mentionIds: ids)
+          : await ChatApi.send(id, body: text, replyToId: replyTo.value?.id, mentionIds: ids, mentionAll: _mentionsAll(text));
       _upsert(saved);
       textCtrl.clear();
+      _tagged.clear();
       replyTo.value = null;
       editing.value = null;
       list.refreshList();
@@ -168,10 +235,16 @@ class ConversationController extends GetxController {
     }
     uploadProgress.value = 0;
     try {
+      final caption = textCtrl.text.trim();
       final saved = await ChatApi.upload(id, files.take(10).toList(),
-          body: textCtrl.text.trim(), replyToId: replyTo.value?.id, onProgress: (s, t) => uploadProgress.value = t > 0 ? s / t : null);
+          body: caption,
+          replyToId: replyTo.value?.id,
+          mentionIds: _mentionIds(caption),
+          mentionAll: _mentionsAll(caption),
+          onProgress: (s, t) => uploadProgress.value = t > 0 ? s / t : null);
       _upsert(saved);
       textCtrl.clear();
+      _tagged.clear();
       replyTo.value = null;
       list.refreshList();
     } on ApiException catch (e) {
@@ -213,6 +286,7 @@ class ConversationController extends GetxController {
     if (list.openId == id) list.openId = null;
     _sub?.cancel();
     _poll?.cancel();
+    textCtrl.removeListener(_updateSuggestions);
     textCtrl.dispose();
     super.onClose();
   }

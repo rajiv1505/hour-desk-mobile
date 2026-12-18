@@ -34,6 +34,23 @@ void main() {
     expect(Presence.busy.line('In a meeting'), 'Busy · In a meeting');
   });
 
+  test('message keeps who was tagged', () {
+    final m = ChatMessage.fromJson({
+      'id': 'm1',
+      'conversationId': 'c1',
+      'body': 'Hello @all and @Maya R',
+      'mentionAll': true,
+      'mentions': [
+        {'userId': 'u2', 'name': 'Maya R'},
+      ],
+      'createdAt': '2026-12-18T10:00:00.000Z',
+    });
+    expect(m.mentionAll, true);
+    expect(m.mentions.single.userId, 'u2');
+    expect(m.mentions.single.name, 'Maya R');
+    expect(ChatMessage.fromJson({'id': 'm2', 'conversationId': 'c1', 'createdAt': '2026-12-18T10:00:00.000Z'}).mentions, isEmpty);
+  });
+
   test('conversation member line leaves me out', () {
     final c = ChatConversation.fromJson({
       'id': 'c1',

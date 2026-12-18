@@ -3,6 +3,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/format.dart';
 import '../../model/chat_models.dart';
 import 'attachment_view.dart';
+import 'chat_text.dart';
 
 /// One message: white (theirs) or green (mine), sender name in groups, reply quote, files, time and read ticks.
 class MessageBubble extends StatelessWidget {
@@ -61,7 +62,7 @@ class MessageBubble extends StatelessWidget {
               else ...[
                 for (final a in m.attachments)
                   Padding(padding: const EdgeInsets.only(bottom: 6), child: AttachmentView(attachment: a, onTap: () => onOpenAttachment(a))),
-                if (m.body.isNotEmpty) Text(m.body, style: const TextStyle(fontSize: 16, color: AppColors.text, height: 1.3)),
+                if (m.body.isNotEmpty) ChatText(text: m.body, names: [for (final t in m.mentions) t.name], mine: mine),
               ],
               const SizedBox(height: 4),
               Row(

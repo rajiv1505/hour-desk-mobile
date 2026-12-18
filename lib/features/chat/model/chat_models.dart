@@ -105,6 +105,13 @@ class ChatReply {
   final bool deleted;
 }
 
+/// Someone tagged in a message with @name.
+class ChatMention {
+  const ChatMention({required this.userId, required this.name});
+  final String userId;
+  final String name;
+}
+
 class ChatMessage {
   const ChatMessage({
     required this.id,
@@ -115,6 +122,7 @@ class ChatMessage {
     required this.body,
     this.replyTo,
     required this.mentionAll,
+    required this.mentions,
     required this.attachments,
     required this.deleted,
     required this.readBy,
@@ -133,6 +141,7 @@ class ChatMessage {
         body: j['body']?.toString() ?? '',
         replyTo: j['replyTo'] is Map ? ChatReply.fromJson(asJson(j['replyTo'])) : null,
         mentionAll: j['mentionAll'] == true,
+        mentions: asJsonList(j['mentions']).map((m) => ChatMention(userId: m['userId'].toString(), name: m['name']?.toString() ?? '')).toList(),
         attachments: asJsonList(j['attachments']).map(ChatAttachment.fromJson).toList(),
         deleted: j['deleted'] == true,
         readBy: asJsonList(j['readBy']).map((r) => r['userId'].toString()).toList(),
@@ -150,6 +159,7 @@ class ChatMessage {
   final String body;
   final ChatReply? replyTo;
   final bool mentionAll;
+  final List<ChatMention> mentions;
   final List<ChatAttachment> attachments;
   final bool deleted;
   final List<String> readBy;

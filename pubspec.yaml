@@ -2,7 +2,7 @@ name: hours_desk_chat
 description: "Hours Desk Chat - the team messenger of Hours Desk: one-to-one chats, groups, files and availability."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.1.0+1
 
 environment:
   sdk: ^3.11.5

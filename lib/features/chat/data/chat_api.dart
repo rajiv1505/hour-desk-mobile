@@ -37,21 +37,39 @@ class ChatApi {
       .map(ChatMessage.fromJson)
       .toList();
 
-  static Future<ChatMessage> send(String id, {required String body, String? replyToId}) async => ChatMessage.fromJson(
-      asJson(await _api.post('chat/conversations/$id/messages', body: {'body': body, if (replyToId != null) 'replyToId': replyToId})));
+  static Future<ChatMessage> send(String id, {required String body, String? replyToId, List<String> mentionIds = const [], bool mentionAll = false}) async =>
+      ChatMessage.fromJson(asJson(await _api.post('chat/conversations/$id/messages', body: {
+        'body': body,
+        if (replyToId != null) 'replyToId': replyToId,
+        if (mentionIds.isNotEmpty) 'mentionIds': mentionIds,
+        if (mentionAll) 'mentionAll': true,
+      })));
 
-  static Future<ChatMessage> upload(String id, List<UploadFile> files, {String body = '', String? replyToId, void Function(int, int)? onProgress}) async {
+  static Future<ChatMessage> upload(
+    String id,
+    List<UploadFile> files, {
+    String body = '',
+    String? replyToId,
+    List<String> mentionIds = const [],
+    bool mentionAll = false,
+    void Function(int, int)? onProgress,
+  }) async {
     final form = FormData();
     if (body.isNotEmpty) form.fields.add(MapEntry('body', body));
     if (replyToId != null) form.fields.add(MapEntry('replyToId', replyToId));
+    for (final userId in mentionIds) {
+      form.fields.add(MapEntry('mentionIds', userId));
+    }
+    if (mentionAll) form.fields.add(const MapEntry('mentionAll', 'true'));
     for (final f in files) {
       form.files.add(MapEntry('files', await multipartOf(f.path, f.name)));
     }
     return ChatMessage.fromJson(asJson(await _api.upload('chat/conversations/$id/messages/upload', form, onProgress: onProgress)));
   }
 
-  static Future<ChatMessage> edit(String id, String messageId, String body) async =>
-      ChatMessage.fromJson(asJson(await _api.patch('chat/conversations/$id/messages/$messageId', body: {'body': body})));
+  /// An edit replaces the tags of the message, so the tags that are still in the text are sent again.
+  static Future<ChatMessage> edit(String id, String messageId, String body, {List<String> mentionIds = const []}) async =>
+      ChatMessage.fromJson(asJson(await _api.patch('chat/conversations/$id/messages/$messageId', body: {'body': body, 'mentionIds': mentionIds})));
 
   static Future<void> deleteMessage(String id, String messageId) => _api.delete('chat/conversations/$id/messages/$messageId');
 

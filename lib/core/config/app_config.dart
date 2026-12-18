@@ -16,5 +16,5 @@ class AppConfig {
   static const String iosUrl = String.fromEnvironment('IOS_APP_URL', defaultValue: '');
 
   static const String appName = 'Hours Desk Chat';
-  static const String version = '1.0.0';
+  static const String version = '1.1.0';
 }

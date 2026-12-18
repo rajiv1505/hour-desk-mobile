@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../controller/conversation_controller.dart';
 import 'attachment_sheet.dart';
+import 'mention_suggestions.dart';
 
 /// The white "Message" pill with attach and camera, and the round green send button.
 class Composer extends StatelessWidget {
@@ -19,6 +20,7 @@ class Composer extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            MentionSuggestions(controller: c),
             Obx(() {
               final p = c.uploadProgress.value;
               if (c.uploadProgress.value == null && !c.sending.value) return const SizedBox.shrink();
@@ -56,9 +58,11 @@ class Composer extends StatelessWidget {
                             controller: c.textCtrl,
                             minLines: 1,
                             maxLines: 5,
+                            maxLength: 4000,
+                            buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                             textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(
-                              hintText: 'Message',
+                            decoration: InputDecoration(
+                              hintText: c.chat.value.isGroup ? 'Message (@ to tag)' : 'Message',
                               filled: false,
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
