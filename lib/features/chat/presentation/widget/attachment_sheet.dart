@@ -23,7 +23,10 @@ class AttachmentSheet extends StatelessWidget {
 
   static Future<void> _document(ConversationController c) async {
     final picked = await FilePicker.pickFiles();
-    final files = picked.where((f) => f.path != null).map((f) => UploadFile(path: f.path!, name: f.name, size: f.size)).toList();
+    final files = [
+      for (final f in picked)
+        if (f.path != null) UploadFile(path: f.path!, name: f.name, size: await f.length() ?? 0),
+    ];
     await c.sendFiles(files);
   }
 
