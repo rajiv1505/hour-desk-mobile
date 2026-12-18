@@ -23,6 +23,7 @@ void main() {
   });
 
   testWidgets('a first launch shows the sign-in page', (tester) async {
+    registerAppServices();
     await tester.pumpWidget(const HoursDeskChatApp());
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

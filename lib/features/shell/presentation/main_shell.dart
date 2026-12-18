@@ -11,6 +11,7 @@ class MainShell extends GetView<ShellController> {
 
   @override
   Widget build(BuildContext context) {
+    registerShellServices();
     final chats = Get.find<ChatController>();
     return Obx(() => Scaffold(
           body: IndexedStack(

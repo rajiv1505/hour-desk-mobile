@@ -15,8 +15,12 @@ Future<void> main() async {
   ErrorWidget.builder = (details) => CrashScreen(details: details);
   await GetStorage.init();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark));
+  registerAppServices();
   runApp(const HoursDeskChatApp());
 }
+
+/// Ready before the first screen is built: the sign-in page and everything after it ask for the auth controller.
+void registerAppServices() => Get.put(AuthController(), permanent: true);
 
 class HoursDeskChatApp extends StatelessWidget {
   const HoursDeskChatApp({super.key});
@@ -27,7 +31,6 @@ class HoursDeskChatApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: AppConfig.appName,
       theme: AppTheme.light,
-      initialBinding: BindingsBuilder(() => Get.put(AuthController(), permanent: true)),
       initialRoute: SessionStore.isLoggedIn ? Routes.shell : Routes.login,
       getPages: AppPages.pages,
     );
