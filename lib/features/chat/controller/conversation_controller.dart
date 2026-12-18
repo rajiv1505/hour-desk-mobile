@@ -159,7 +159,7 @@ class ConversationController extends GetxController {
     }
   }
 
-  Future<void> sendFiles(List<PickedFile> files) async {
+  Future<void> sendFiles(List<UploadFile> files) async {
     if (files.isEmpty) return;
     final tooBig = files.where((f) => f.size > me.maxFileBytes).toList();
     if (tooBig.isNotEmpty) {

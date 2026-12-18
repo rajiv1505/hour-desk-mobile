@@ -5,8 +5,8 @@ import '../../../core/utils/mime.dart';
 import '../model/chat_models.dart';
 
 /// A file chosen on the phone, ready to upload.
-class PickedFile {
-  const PickedFile({required this.path, required this.name, required this.size});
+class UploadFile {
+  const UploadFile({required this.path, required this.name, required this.size});
   final String path;
   final String name;
   final int size;
@@ -40,7 +40,7 @@ class ChatApi {
   static Future<ChatMessage> send(String id, {required String body, String? replyToId}) async => ChatMessage.fromJson(
       asJson(await _api.post('chat/conversations/$id/messages', body: {'body': body, if (replyToId != null) 'replyToId': replyToId})));
 
-  static Future<ChatMessage> upload(String id, List<PickedFile> files, {String body = '', String? replyToId, void Function(int, int)? onProgress}) async {
+  static Future<ChatMessage> upload(String id, List<UploadFile> files, {String body = '', String? replyToId, void Function(int, int)? onProgress}) async {
     final form = FormData();
     if (body.isNotEmpty) form.fields.add(MapEntry('body', body));
     if (replyToId != null) form.fields.add(MapEntry('replyToId', replyToId));
