@@ -20,7 +20,10 @@ Future<void> main() async {
 }
 
 /// Ready before the first screen is built: the sign-in page and everything after it ask for the auth controller.
-void registerAppServices() => Get.put(AuthController(), permanent: true);
+/// The type is written out: as `=> Get.put(...)` in a void function Dart would register it as `void`, and nothing finds it.
+void registerAppServices() {
+  Get.put<AuthController>(AuthController(), permanent: true);
+}
 
 class HoursDeskChatApp extends StatelessWidget {
   const HoursDeskChatApp({super.key});

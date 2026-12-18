@@ -11,8 +11,8 @@ class ShellController extends GetxController {
 
 /// Everything the three tabs share. Called when the main screen is built; calling it again changes nothing.
 void registerShellServices() {
-  if (!Get.isRegistered<ShellController>()) Get.put(ShellController());
-  if (!Get.isRegistered<ChatController>()) Get.put(ChatController());
-  if (!Get.isRegistered<PeopleController>()) Get.put(PeopleController());
-  if (!Get.isRegistered<ProfileController>()) Get.put(ProfileController());
+  if (!Get.isRegistered<ShellController>()) Get.put<ShellController>(ShellController());
+  if (!Get.isRegistered<ChatController>()) Get.put<ChatController>(ChatController());
+  if (!Get.isRegistered<PeopleController>()) Get.put<PeopleController>(PeopleController());
+  if (!Get.isRegistered<ProfileController>()) Get.put<ProfileController>(ProfileController());
 }
