@@ -1,0 +1,125 @@
+name: Build Hours Desk Chat
+
+on:
+  # Every push to main builds a release APK and publishes it as a GitHub release (download it from Releases).
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Choose build type (release or debug)'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - debug
+      api_base_url:
+        description: 'Hours Desk site the app talks to (no trailing slash)'
+        required: false
+        default: ''
+      build_ios:
+        description: 'Also build an unsigned iOS app (macOS runner)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+env:
+  # The live site. Override with the repository variable API_BASE_URL or the manual-run input.
+  API_BASE_URL: ${{ github.event.inputs.api_base_url || vars.API_BASE_URL || 'https://hours-desk.boxtasks.com' }}
+
+jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          # Same pin as the Distributor app (Gradle 9.5 / AGP 9.3.1 / Kotlin 2.4.20 in android/).
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Test
+        run: flutter test
+
+      - name: Build metadata
+        id: meta
+        run: |
+          SAFE_BRANCH=$(echo "${{ github.ref_name }}" | sed 's/[^a-zA-Z0-9._-]/-/g')
+          echo "safe_branch=$SAFE_BRANCH" >> $GITHUB_OUTPUT
+          echo "date_str=$(date +'%d-%m-%Y')" >> $GITHUB_OUTPUT
+          echo "short_sha=$(echo "${{ github.sha }}" | cut -c1-7)" >> $GITHUB_OUTPUT
+          echo "build_type=${{ github.event.inputs.build_type || 'release' }}" >> $GITHUB_OUTPUT
+
+      - name: Build APK
+        run: >
+          flutter build apk --${{ steps.meta.outputs.build_type }}
+          --build-number=${{ github.run_number }}
+          --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+          --dart-define=APP_DOWNLOAD_URL=https://github.com/${{ github.repository }}/releases/latest
+
+      - name: Name the APK
+        run: |
+          OUT=build/app/outputs/flutter-apk
+          cp "$OUT/app-${{ steps.meta.outputs.build_type }}.apk" "$OUT/hours-desk-chat-${{ steps.meta.outputs.safe_branch }}-${{ steps.meta.outputs.build_type }}-${{ steps.meta.outputs.date_str }}-${{ steps.meta.outputs.short_sha }}.apk"
+          cp "$OUT/app-${{ steps.meta.outputs.build_type }}.apk" "$OUT/hours-desk-chat.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hours-desk-chat-${{ steps.meta.outputs.safe_branch }}-${{ steps.meta.outputs.build_type }}-apk
+          path: build/app/outputs/flutter-apk/hours-desk-chat-*.apk
+          retention-days: 14
+
+      - name: Publish release
+        if: ${{ github.event_name == 'push' || steps.meta.outputs.build_type == 'release' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Hours Desk Chat build ${{ github.run_number }} (${{ steps.meta.outputs.date_str }})
+          body: |
+            Android APK built from `${{ steps.meta.outputs.short_sha }}` on `${{ github.ref_name }}`.
+            Server: ${{ env.API_BASE_URL }}
+            Download **hours-desk-chat.apk** below and open it on the phone (allow "install unknown apps" once).
+          files: build/app/outputs/flutter-apk/hours-desk-chat.apk
+          make_latest: true
+
+  ios:
+    name: Build iOS (unsigned)
+    if: ${{ github.event.inputs.build_ios == 'true' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.47.9'
+          cache: true
+      - run: flutter pub get
+      - name: Build iOS without code signing
+        run: flutter build ios --release --no-codesign --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+      - name: Zip Runner.app
+        run: cd build/ios/iphoneos && zip -r ../../../hours-desk-chat-ios-unsigned.zip Runner.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hours-desk-chat-ios-unsigned
+          path: hours-desk-chat-ios-unsigned.zip
+          retention-days: 14
