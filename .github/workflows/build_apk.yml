@@ -72,6 +72,11 @@ jobs:
       - name: Test
         run: flutter test
 
+      # Opens the app like a first launch. Reported on the run page; does not stop the APK build.
+      - name: Start-up check
+        continue-on-error: true
+        run: flutter test smoke/app_smoke_test.dart --reporter github
+
       - name: Build metadata
         id: meta
         run: |

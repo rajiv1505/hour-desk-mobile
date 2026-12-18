@@ -1,6 +1,7 @@
 abstract class Routes {
   static const login = '/login';
-  static const shell = '/';
+  // Not '/': GetX treats that as the parent of every other route, so the sign-in page would be built inside the main screen.
+  static const shell = '/home';
   static const conversation = '/conversation';
   static const groupInfo = '/group-info';
   static const newGroup = '/new-group';
