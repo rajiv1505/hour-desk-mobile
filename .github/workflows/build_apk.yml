@@ -56,7 +56,18 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.txt 2>&1
+          status=$?
+          cat analyze.txt
+          # Each analyzer error also shows as an annotation on the run page.
+          grep ' error • ' analyze.txt | while IFS='•' read -r _ msg loc code; do
+            file=$(echo "$loc" | cut -d: -f1 | xargs)
+            line=$(echo "$loc" | cut -d: -f2)
+            echo "::error file=$file,line=$line::$(echo "$msg" | xargs) [$(echo "$code" | xargs)]"
+          done
+          exit $status
 
       - name: Test
         run: flutter test
