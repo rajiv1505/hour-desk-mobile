@@ -37,9 +37,9 @@ jobs:
     name: Build Android APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -94,7 +94,7 @@ jobs:
           cp "$OUT/app-${{ steps.meta.outputs.build_type }}.apk" "$OUT/hours-desk-chat-${{ steps.meta.outputs.safe_branch }}-${{ steps.meta.outputs.build_type }}-${{ steps.meta.outputs.date_str }}-${{ steps.meta.outputs.short_sha }}.apk"
           cp "$OUT/app-${{ steps.meta.outputs.build_type }}.apk" "$OUT/hours-desk-chat.apk"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: hours-desk-chat-${{ steps.meta.outputs.safe_branch }}-${{ steps.meta.outputs.build_type }}-apk
           path: build/app/outputs/flutter-apk/hours-desk-chat-*.apk
@@ -118,7 +118,7 @@ jobs:
     if: ${{ github.event.inputs.build_ios == 'true' }}
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -129,7 +129,7 @@ jobs:
         run: flutter build ios --release --no-codesign --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
       - name: Zip Runner.app
         run: cd build/ios/iphoneos && zip -r ../../../hours-desk-chat-ios-unsigned.zip Runner.app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: hours-desk-chat-ios-unsigned
           path: hours-desk-chat-ios-unsigned.zip
