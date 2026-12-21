@@ -7,7 +7,6 @@ import '../../features/chat/presentation/pick_people_screen.dart';
 import '../../features/profile/presentation/availability_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/employee_info_screen.dart';
-import '../../features/profile/presentation/get_app_screen.dart';
 import '../../features/profile/presentation/notifications_screen.dart';
 import '../../features/shell/presentation/main_shell.dart';
 import 'app_routes.dart';
@@ -27,6 +26,5 @@ class AppPages {
     GetPage(name: Routes.editProfile, page: () => const EditProfileScreen()),
     GetPage(name: Routes.employeeInfo, page: () => const EmployeeInfoScreen()),
     GetPage(name: Routes.notifications, page: () => const NotificationsScreen()),
-    GetPage(name: Routes.getApp, page: () => const GetAppScreen()),
   ];
 }

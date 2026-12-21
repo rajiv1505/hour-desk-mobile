@@ -11,5 +11,4 @@ abstract class Routes {
   static const editProfile = '/edit-profile';
   static const employeeInfo = '/employee-info';
   static const notifications = '/notifications';
-  static const getApp = '/get-app';
 }

@@ -39,8 +39,8 @@ class NotificationsScreen extends GetView<ProfileController> {
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Alerts work while Hours Desk Chat is open. Alerts when the app is closed are not available yet; '
-                        'the unread count shows everything you missed when you come back.',
+                        'While the app is closed, new messages arrive as notifications on your phone. Tap one to open that chat. '
+                        'To change the sound or turn them off, use this app\'s notification settings on your phone.',
                         style: TextStyle(color: AppColors.text, height: 1.35),
                       ),
                     ),

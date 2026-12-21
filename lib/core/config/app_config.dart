@@ -10,11 +10,6 @@ class AppConfig {
   static const String apiRoot = '$baseUrl/api/v1/';
   static const String socketPath = '/api/v1/chat-socket';
 
-  /// Where the "Get the app" page sends people (the newest APK on GitHub releases by default).
-  static const String downloadUrl =
-      String.fromEnvironment('APP_DOWNLOAD_URL', defaultValue: 'https://github.com/rajiv1505/hour-desk-mobile/releases/latest');
-  static const String iosUrl = String.fromEnvironment('IOS_APP_URL', defaultValue: '');
-
   static const String appName = 'Hours Desk Chat';
   static const String version = '1.1.0';
 }

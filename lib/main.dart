@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'core/component/crash_screen.dart';
 import 'core/config/app_config.dart';
+import 'core/push/push_service.dart';
 import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
 import 'core/storage/session_store.dart';
@@ -17,6 +18,8 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark));
   registerAppServices();
   runApp(const HoursDeskChatApp());
+  // After the first frame is on its way: never waits for Firebase.
+  PushService.instance.init();
 }
 
 /// Ready before the first screen is built: the sign-in page and everything after it ask for the auth controller.

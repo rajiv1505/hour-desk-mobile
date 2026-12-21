@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import '../../../core/component/empty_state.dart';
 import '../../../core/component/search_field.dart';
 import '../../../core/routes/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../auth/controller/auth_controller.dart';
 import '../controller/chat_controller.dart';
 import 'widget/chat_filter_chips.dart';
@@ -21,11 +20,6 @@ class ChatsScreen extends GetView<ChatController> {
         toolbarHeight: 64,
         title: const Text('Hours Desk', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
         actions: [
-          IconButton(
-            tooltip: 'Get the app',
-            icon: const Icon(Icons.file_download_outlined, color: AppColors.primary),
-            onPressed: () => Get.toNamed(Routes.getApp),
-          ),
           PopupMenuButton<String>(
             tooltip: 'More',
             onSelected: (v) {

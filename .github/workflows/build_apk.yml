@@ -52,6 +52,21 @@ jobs:
           flutter-version: '3.47.9'
           cache: true
 
+      # Phone notifications need the Firebase file. Either keep it in the repo as android/app/google-services.json,
+      # or save its contents as the repository secret GOOGLE_SERVICES_JSON and it is written here. Without it the app still works, silently.
+      - name: Firebase config (optional)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            echo "Firebase config written from the GOOGLE_SERVICES_JSON secret"
+          elif [ -f android/app/google-services.json ]; then
+            echo "Firebase config found in the repo"
+          else
+            echo "::warning title=Notifications off::No google-services.json: this APK will not get notifications while closed"
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -104,7 +119,6 @@ jobs:
           flutter build apk --${{ steps.meta.outputs.build_type }}
           --build-number=${{ github.run_number }}
           --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
-          --dart-define=APP_DOWNLOAD_URL=https://github.com/${{ github.repository }}/releases/latest
 
       - name: Name the APK
         run: |

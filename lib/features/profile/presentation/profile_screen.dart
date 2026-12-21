@@ -60,7 +60,6 @@ class ProfileScreen extends GetView<ProfileController> {
               MenuTile(icon: Icons.person_outline, title: 'Edit profile', subtitle: 'Photo and status line', onTap: () => Get.toNamed(Routes.editProfile)),
               MenuTile(icon: Icons.badge_outlined, title: 'Employee information', subtitle: 'Designation, department, manager', onTap: () => Get.toNamed(Routes.employeeInfo)),
               MenuTile(icon: Icons.notifications_none, title: 'Notifications', subtitle: 'Sound and vibration', onTap: () => Get.toNamed(Routes.notifications)),
-              MenuTile(icon: Icons.phone_android, title: 'Get the mobile app', subtitle: 'Android and iPhone', onTap: () => Get.toNamed(Routes.getApp)),
               const Divider(height: 24),
               MenuTile(icon: Icons.logout, title: 'Log out', color: AppColors.danger, trailing: const SizedBox.shrink(), onTap: () => _confirmLogout(auth)),
             ],

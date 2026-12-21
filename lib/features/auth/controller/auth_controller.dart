@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/live/chat_socket.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/storage/session_store.dart';
 import '../../../core/utils/json.dart';
@@ -46,6 +47,7 @@ class AuthController extends GetxController {
       await SessionStore.saveUser(me);
       user.value = me;
       passwordCtrl.clear();
+      PushService.instance.register();
       Get.offAllNamed(Routes.shell);
     } on ApiException catch (e) {
       error.value = e.status == 401 ? 'Wrong email or password.' : e.message;
@@ -61,6 +63,7 @@ class AuthController extends GetxController {
     _leaving = true;
     try {
       ChatSocket.instance.disconnect();
+      if (!expired) await PushService.instance.unregister();
       if (!expired) await ApiClient.instance.logout();
       await SessionStore.clear();
       user.value = <String, dynamic>{};
